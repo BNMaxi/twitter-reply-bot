@@ -90,11 +90,21 @@ bot.command("start", async (ctx) => {
 
 bot.command("polish", async (ctx) => {
   const input = ctx.match?.toString().trim();
-  if (!input) {
-    await ctx.reply("Usage: `/polish Your sentence here`\n\nOr just reply to any bot message to polish it\\.", { parse_mode: "MarkdownV2" });
+  if (input) {
+    await polishAndReply(ctx, input);
     return;
   }
-  await polishAndReply(ctx, input);
+
+  const quoted = ctx.message?.reply_to_message;
+  if (quoted) {
+    const quotedText = extractTextFromReply(quoted);
+    if (quotedText) {
+      await polishAndReply(ctx, quotedText);
+      return;
+    }
+  }
+
+  await ctx.reply("Usage: `/polish Your sentence here`\n\nOr reply to a bot message with /polish", { parse_mode: "MarkdownV2" });
 });
 
 async function polishAndReply(ctx: any, text: string) {
@@ -196,6 +206,14 @@ bot.on("message:text", async (ctx) => {
       );
     } catch {}
   }
+});
+
+bot.catch((err) => {
+  console.error("Bot error (handled):", err.message ?? err);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception (bot stays alive):", err.message);
 });
 
 console.log("🚀 Bot is running...");
