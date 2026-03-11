@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
-    "grammy": "latest"
+    "grammy": "latest",
+    "undici": "^7.22.0"
   }
 }
